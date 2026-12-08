@@ -1,0 +1,19 @@
+# Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-SAUD-Commercial
+# wb_route1.txt -- pad script for run_cl.py (env CL_PAD_SCRIPT), used by the Water Boundary Mode of Part Switch
+# (sfauto\tools\first_connection_game_partswitch\fcg_waterboundary.py).
+# Checkpoint: start of the first level (prologue), about 92 s after launch.
+# Spot "inside":  Ratchet standing where the level starts, on the ship's deck (97..99.5 s, no input).
+# Spot "outside": the same route as move1.txt, which ended in the sea at about 132 s in run cl1k_mv1.
+# Line format:  T_SECONDS  MASK  [N_REPORTS  [LX  LY]]   (0x4000 cross, 0x8000 square, 0x10000 stick only;
+#               LX/LY 0..255, 128 = centre, LY 0 = forward)
+94   0x10000  1    128  128    # no input: from here on the harness stops its own presses (cross, cross, start)
+100  0x10000  150  128  0      # walk forward
+106  0x10000  150  0    128    # walk left
+112  0x8000   10               # square
+116  0x10000  150  255  128    # walk right
+122  0x8000   10               # square
+124  0x4000   10               # cross: jump
+128  0x10000  150  128  255    # walk back (towards the camera)
+134  0x8000   10               # square
+138  0x10000  200  128  0      # walk forward again

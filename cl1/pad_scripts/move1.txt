@@ -1,0 +1,19 @@
+# Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-SAUD-Commercial
+# move1.txt -- pad script for run_cl.py (env CL_PAD_SCRIPT). Purpose: make Ratchet move and swing in the first
+# level, to look at a skinned character in several poses with the vertex-base fix on.
+# Line format:  T_SECONDS  MASK  [N_REPORTS  [LX  LY]]
+#   MASK      button mask of cellPad PAD_FILE (0x4000 = cross, 0x8000 = square, 0x0008 = start,
+#             0x10000 = left stick only, no button)
+#   N_REPORTS how many pad reports the press is held for (default 40)
+#   LX LY     left stick, 0..255, 128 = centre (LY 0 = forward / up, 255 = back / down)
+# From the first T on, the harness stops its built-in presses (cross, cross, start every 8 s).
+100  0x10000  150  128  0      # walk forward
+106  0x10000  150  0    128    # walk left
+112  0x8000   10               # square: wrench swing
+116  0x10000  150  255  128    # walk right
+122  0x8000   10               # square
+124  0x4000   10               # cross: jump
+128  0x10000  150  128  255    # walk back (towards the camera)
+134  0x8000   10               # square
+138  0x10000  200  128  0      # walk forward again

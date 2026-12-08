@@ -1,0 +1,108 @@
+<!-- Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)
+     SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-SAUD-Commercial -->
+# ratchet-quest-for-booty
+
+Tools, test harness and BCES00301-only runtime additions used for a native Windows PC port of
+**Ratchet & Clank: Quest for Booty** (PS3, title ID BCES00301), built on ps3recomp static recompilation (ps3recomp by Ned Heller / sp00nznet, MIT).
+
+**No game files are included.** You must own the game and dump your own PS3 disc. No firmware, no
+lifted game code and no RenderDoc captures are included either.
+
+## Current state (honest, 2026-12-08)
+
+- Only **level 1** has been tested. Nothing past level 1 has been tested.
+- Speed is **about 30 fps** in level 1 (about 24-25 fps when a RenderDoc capture is attached).
+- **Stretched geometry: fixed** in the side build `cl1k`. Cause: the shared runtime ignored the NV4097
+  registers **0x1738 (vertex data base offset)** and **0x173C (vertex data base index)**. Quest for Booty
+  puts each mesh's vertex-block address in 0x1738, so draws read vertices from the wrong place.
+  The handling is in `cl1/src/saud_rsx_vbase.inc` (kill switch `SAUD_VBASE_OFF=1`).
+  Measured proof: RenderDoc draw 43378 vs 43380, vertices matching the original level file went from
+  0/42 to 42/42; a 150 s movement run showed no stretch in 14 screenshots.
+- **Known defects still open:**
+  - bright, blotchy floor (looks like water),
+  - yellow glow with red/green blocks (seen around 136 s of the movement run),
+  - dark red, noisy band under the storybook frames.
+- Not done: start-to-credits play, saves, audio and controls have not been verified end to end.
+
+## Layout
+
+```
+cl1/                      test harness, side-build linker, add-lists
+cl1/tools/                memory/log/SPU/screenshot tools and their tests (see cl1/tools/README.md)
+cl1/rdc/                  RenderDoc capture analysis tools and their tests (see cl1/rdc/README.md)
+cl1/src/                  BCES00301-only hand-written includes (vertex-base fix, SPU piece table)
+cl1/pad_scripts/          controller scripts for the harness (CL_PAD_SCRIPT)
+hub/fcg_waterboundary.py  Water Boundary Mode of Part Switch
+hub/fcg_partswitch.py     Part Switch (switches off one part of the port at a time; runs the water mode)
+hub/test_partswitch.py    test of Part Switch
+hub/test_waterboundary.py test of the water mode (invented data, no game)
+hub/partswitch_profiles/  Ratchet Part Switch profile (BCES00301.json)
+docs/RATCHET_PROGRESS.md  progress notes
+```
+
+## Tools
+
+| File | What it does |
+|---|---|
+| `cl1/run_cl.py` | Test harness: starts one side exe in a sandbox, screenshots every 8 s, freeze watch, window watch, optional pad script. |
+| `cl1/run_until_freeze.py` | Repeats `run_cl.py` until one run freezes or MAX runs are done. |
+| `cl1/side_link.py` | Links a new-named BCES00301 side exe from an existing ninja build tree without touching that tree. |
+| `cl1/build_side.bat` | Sets up the MSVC/clang-cl environment and calls `side_link.py`. |
+| `cl1/PLAY_CL1K.bat` | Starts the cl1k side exe for playing, with its own play sandbox. |
+| `cl1/cl1i_add.txt`, `cl1/cl1k_add.txt` | `--add-list` files for `side_link.py` (which extra sources go into cl1i / cl1k). |
+| `cl1/src/saud_rsx_vbase.inc` | Vertex data base offset/index (0x1738/0x173C) handling: the stretched-geometry fix. |
+| `cl1/src/saud_spu_pieces.inc` | BCES00301-only table for relocatable SPU code pieces of the PhysColl job. |
+| `cl1/tools/guest_peek.py` | Reads guest (PS3) memory of a running port from outside the process, read-only. |
+| `cl1/tools/sync_peek.py` | Prints held LV2 mutexes and conditions with waiters from the runtime tables. |
+| `cl1/tools/smc_owner.py` | Names the SPU job module that owns each interpreter hand-off site in a boot log. |
+| `cl1/tools/lift_one_jobmod.py` | Lifts one WWS SPU job module of the engine ELF by address (drives the ps3recomp lifter). |
+| `cl1/tools/lift_reloc_pieces.py` | Lifts small relocatable SPU code pieces from the engine ELF (drives the ps3recomp lifter). |
+| `cl1/tools/make_rsx_commands_copy.py` | Makes the BCES00301-only copy of the shared RSX command source with the vertex-base hooks. |
+| `cl1/tools/make_spu_channels_copy.py` | Makes the BCES00301-only copy of the shared SPU runtime source with the piece-table hooks. |
+| `cl1/tools/psarc_find.py` | Finds entries and byte patterns inside the game's PSARC archives (read-only). |
+| `cl1/tools/vtx_format_tester.py` | Tries decode variants of one mesh's raw vertex bytes and ranks them by shape. |
+| `cl1/tools/run_summary.py` | One line of measured facts per finished run (flips, freeze, hand-off sites, in-level fps). |
+| `cl1/tools/contact_sheet.py` | Puts several screenshots side by side in one labelled picture. |
+| `cl1/tools/annotate_shot.ps1` | Draws red boxes with English/Arabic labels on a copy of a screenshot and records them in a JSON. |
+| `cl1/tools/test_saud_rsx_vbase.c` + `.bat` | Unit test of the vertex-base include, on and with `SAUD_VBASE_OFF=1`. |
+| `cl1/rdc/rdc_run.py` | Starts a qrenderdoc worker script on a RenderDoc capture and waits for it. |
+| `cl1/rdc/rdc_scan_worker.py` | One row of mesh measurements for every draw of a capture. |
+| `cl1/rdc/rdc_dump_worker.py` | Full detail (state, vertices) of chosen draws of a capture. |
+| `cl1/rdc/draw_wire.py` | Wireframe pictures of single draws, before/after comparison. |
+| `cl1/rdc/meshmath.py` | Pure-Python mesh measurements ("stretched" numbers shared by the other tools). |
+| `hub/fcg_waterboundary.py` | Water Boundary Mode: A -> B -> A test at two spots (inside/outside the ship), visible water vs. the game's water flag. |
+| `hub/fcg_partswitch.py` | Part Switch: switch off one part of the port at a time (kill switches) and compare pictures; hosts the water mode. |
+| `hub/test_partswitch.py`, `hub/test_waterboundary.py` | Tests of Part Switch and the water mode (invented data). |
+| `hub/partswitch_profiles/BCES00301.json` | Ratchet profile for Part Switch: harness, side exe cl1k, kill switches (absolute paths of the author's PC). |
+
+Each `test_*.py` / `test_*.ps1` file is the test of the tool with the same name. The tests use made-up data.
+
+## Expected folder layout on the author's PC (absolute paths)
+
+The tools were written for one PC and contain absolute paths. They are **not** changed here.
+The layout they expect is:
+
+```
+C:\Users\souds\Documents\Codex\ps3recomp-v020-test\
+  ps3recomp\                                   ps3recomp sources/lifter (not included)
+  runtime_layer\src\                           shared SAUD runtime (not included)
+  SAUD_Universal_Recomp\
+    BCES00301\
+      BCES00301\game\PS3_GAME\USRDIR\EBOOT.elf your own game dump (not included)
+      BCES00301\build\SAUD_PS3_BCES00301_<tag>.exe   side exes (not included)
+      inf2\wws1\bld\                           ninja build tree read by side_link.py (not included)
+      ab_E_inf3\                               sandbox and per-run results (not included)
+      cl1\                                     <- this folder in the repository
+    GAME_LOCK.txt
+  sfauto\tools\saud_hub\                       SAUD Hub (the hub\ files here are copies of its Part Switch / water files)
+```
+
+To use the tools on another PC, change the `R = r"C:\Users\..."` line in `cl1/run_cl.py`, the
+`set W=` / `set SB=` lines in `cl1/PLAY_CL1K.bat`, the Visual Studio / LLVM paths in `cl1/build_side.bat`
+and `cl1/tools/test_saud_rsx_vbase.bat`, and the paths in `hub/partswitch_profiles/BCES00301.json`.
+
+## Licence
+
+Dual-licensed: **AGPL-3.0-or-later OR LicenseRef-SAUD-Commercial**. See `LICENSE`,
+`COMMERCIAL-LICENSE.md` and `NOTICE`. Patches and files that modify or derive from ps3recomp keep
+ps3recomp's own MIT license. Game trademarks belong to their owners.
