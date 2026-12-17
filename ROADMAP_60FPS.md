@@ -6,9 +6,11 @@
 
 ## Showcase video
 
-[![Watch 4K Showcase Video (60s — English Voiceover & Arabic Subtitles)](docs/showcase_thumb.jpg)](https://github.com/alswylhswd305-pixel/ratchet-quest-for-booty/releases/download/pass1.5b-showcase-20261217/ratchet_qfb_showcase_20261217.mp4)
+[![Watch 4K Showcase Video (60s — English Voiceover & Arabic Subtitles)](docs/showcase_thumb.jpg)](https://alswylhswd305-pixel.github.io/ratchet-quest-for-booty/)
 
-**[▶ Watch / Download 60s 4K Showcase Video (MP4)](https://github.com/alswylhswd305-pixel/ratchet-quest-for-booty/releases/download/pass1.5b-showcase-20261217/ratchet_qfb_showcase_20261217.mp4)** — English voiceover + Arabic subtitles, 60 s · [Release page](https://github.com/alswylhswd305-pixel/ratchet-quest-for-booty/releases/tag/pass1.5b-showcase-20261217)
+**[▶ Watch the 60s 4K Showcase Video in your browser](https://alswylhswd305-pixel.github.io/ratchet-quest-for-booty/)** — plays directly in the browser, no download · English voiceover + Arabic subtitles, 60 s
+
+[Download the MP4 (GitHub Release)](https://github.com/alswylhswd305-pixel/ratchet-quest-for-booty/releases/download/pass1.5b-showcase-20261217/ratchet_qfb_showcase_20261217.mp4) · [Release page](https://github.com/alswylhswd305-pixel/ratchet-quest-for-booty/releases/tag/pass1.5b-showcase-20261217)
 
 > **No copyrighted game files or assets are included — you must provide your own legally owned copy of the game.**
 
