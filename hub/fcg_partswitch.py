@@ -116,10 +116,51 @@ def _font(size):
 
 
 # ---------------------------------------------------------------------------------------------- profile
+# Portable profile paths (2026-12-17): a profile may use ${SAUD_WORK_DIR}, ${SAUD_PS3RECOMP_DIR} and
+# ${SAUD_AUTOCONVERTER_DIR}. Each is taken from the environment variable of the same name when set; otherwise
+# SAUD_WORK_DIR = the nearest folder at or above the profile that holds BCES00301\BCES00301 or BCES00301\cl1, or the repository
+# root (the folder above hub\); SAUD_PS3RECOMP_DIR = <folder above SAUD_WORK_DIR>\ps3recomp;
+# SAUD_AUTOCONVERTER_DIR = <folder above SAUD_WORK_DIR>\SAUD_PS3_AutoConverter_work. Unknown ${NAME} is left as is.
+def _default_work_dir(profile_path):
+    if os.environ.get("SAUD_WORK_DIR"):
+        return os.path.abspath(os.environ["SAUD_WORK_DIR"])
+    cur = os.path.dirname(os.path.abspath(profile_path))
+    while True:
+        if any(os.path.isdir(os.path.join(cur, "BCES00301", x)) for x in ("BCES00301", "cl1", "inf2", "ab_E_inf3")):
+            return cur
+        up = os.path.dirname(cur)
+        if up == cur:
+            break
+        cur = up
+    # repository layout: <repo>\hub\partswitch_profiles\<profile>.json -> <repo>
+    d = os.path.dirname(os.path.abspath(profile_path))
+    return os.path.dirname(os.path.dirname(d)) if os.path.basename(d) == "partswitch_profiles" else d
+
+
+def expand_profile_paths(obj, profile_path):
+    """Replace ${SAUD_*} placeholders in every string of a loaded profile (lists and dicts walked)."""
+    import re as _re
+    work = _default_work_dir(profile_path)
+    above = os.path.dirname(work)
+    vals = {"SAUD_WORK_DIR": work,
+            "SAUD_PS3RECOMP_DIR": os.environ.get("SAUD_PS3RECOMP_DIR") or os.path.join(above, "ps3recomp"),
+            "SAUD_AUTOCONVERTER_DIR": os.environ.get("SAUD_AUTOCONVERTER_DIR") or os.path.join(above, "SAUD_PS3_AutoConverter_work")}
+
+    def sub(m):
+        return vals.get(m.group(1), m.group(0))
+    if isinstance(obj, str):
+        return _re.sub(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}", sub, obj)
+    if isinstance(obj, list):
+        return [expand_profile_paths(x, profile_path) for x in obj]
+    if isinstance(obj, dict):
+        return {k: expand_profile_paths(v, profile_path) for k, v in obj.items()}
+    return obj
+
+
 def load_profile(path=None):
     path = path or DEFAULT_PROFILE
     with open(path, encoding="utf-8") as f:
-        p = json.load(f)
+        p = expand_profile_paths(json.load(f), path)
     p["_path"] = os.path.abspath(path)
     ids = [x["id"] for x in p.get("parts", [])]
     if len(ids) != len(set(ids)):

@@ -14,9 +14,36 @@
 #            file at its time.   env CL_SHOT_S = seconds between screenshots (default 8).
 # Does not edit tools, does not touch the game install. Closes only the game it started.
 import os, sys, time, subprocess, re, json, ctypes, ctypes.wintypes as W
-R = r"C:\Users\souds\Documents\Codex\ps3recomp-v020-test\SAUD_Universal_Recomp"
-W_ = os.path.join(R, "BCES00301", "BCES00301")
+# Portable paths (2026-12-17). R = the SAUD_Universal_Recomp work folder (it contains BCES00301\).
+#   1. env SAUD_WORK_DIR, if set;
+#   2. otherwise the nearest folder above this script that holds BCES00301\BCES00301 or BCES00301\cl1
+#      (author layout: <SAUD_WORK_DIR>\BCES00301\cl1\run_cl.py);
+#   3. otherwise the folder above cl1\ (repository layout: <repo>\cl1\run_cl.py -> <repo>).
+# Screenshots: env SAUD_SHOT_PS1, else <folder above R>\sfauto\shot.ps1 (a missing file only skips screenshots).
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _find_work_dir(start):
+    if os.environ.get("SAUD_WORK_DIR"):
+        return os.path.abspath(os.environ["SAUD_WORK_DIR"])
+    cur = os.path.abspath(start)
+    while True:
+        # the work folder holds BCES00301\BCES00301 (game folder) or BCES00301\cl1; a plain BCES00301\ child
+        # would also match the BCES00301 folder itself, whose game folder is BCES00301\BCES00301
+        if any(os.path.isdir(os.path.join(cur, "BCES00301", x)) for x in ("BCES00301", "cl1", "inf2", "ab_E_inf3")):
+            return cur
+        up = os.path.dirname(cur)
+        if up == cur:
+            return os.path.dirname(os.path.abspath(start))
+        cur = up
+
+
+R = _find_work_dir(HERE)
+if len(sys.argv) < 3 or sys.argv[1] in ("-h", "--help"):
+    sys.exit("Usage: python run_cl.py TAG SECS [ENV=VALUE ...]\n"
+             "  SAUD_WORK_DIR = work folder that contains BCES00301\\ (current: %s)\n"
+             "  SAUD_SHOT_PS1 = screenshot script (optional)" % R)
+W_ = os.path.join(R, "BCES00301", "BCES00301")
 sys.path.insert(0, os.path.join(HERE, "tools"))
 import guest_peek
 
@@ -89,7 +116,7 @@ p = subprocess.Popen([exe, os.path.join(g, "PS3_GAME", "USRDIR", "EBOOT.elf")], 
 lf.write(f"[run] started pid={p.pid} exe={exe} t0={time.strftime('%H:%M:%S')} harness=cl1/run_cl.py extra={EXTRA}\n"); lf.flush()
 rd = open(logp, "rb"); carry = b""
 seq = [0x4000, 0x4000, 0x0008]; k = 0; nextp = 25; nexts = SHOT_S; nextw = 2; shots = []; ps_i = 0
-ps1 = os.path.join(os.path.dirname(R), "sfauto", "shot.ps1")
+ps1 = os.environ.get("SAUD_SHOT_PS1") or os.path.join(os.path.dirname(R), "sfauto", "shot.ps1")
 last_gpu = None; freeze_caps = 0; next_cap = None; freeze_t = None; end_at = None
 winlog = open(os.path.join(rundir, "window.csv"), "w", encoding="utf-8")
 winlog.write("t,iconic,left,top,right,bottom,foreground\n"); minimized_events = []

@@ -1,0 +1,13 @@
+{
+  "_comment": "Example configuration for the ratchet-quest-for-booty tools. Nothing reads this file: set the values as environment variables (see README.md, Configuration / Portability). Replace the <...> placeholders with folders on your PC.",
+  "SAUD_WORK_DIR": "<WORK_DIR>",
+  "SAUD_SHOT_PS1": "<WORK_ROOT>\\sfauto\\shot.ps1",
+  "SAUD_GAME_DIR": "<WORK_DIR>\\BCES00301\\BCES00301",
+  "SAUD_PLAY_SANDBOX": "<WORK_DIR>\\BCES00301\\ab_E_inf3\\play_sandbox",
+  "SAUD_VCVARS": "<VS_INSTALL>\\VC\\Auxiliary\\Build\\vcvars64.bat",
+  "SAUD_LLVM_BIN": "<LLVM_DIR>\\bin",
+  "SAUD_PYTHON_DIR": "<PYTHON_DIR>",
+  "RENDERDOC_QRENDERDOC": "<RENDERDOC_DIR>\\qrenderdoc.exe",
+  "SAUD_PS3RECOMP_DIR": "<WORK_ROOT>\\ps3recomp",
+  "SAUD_AUTOCONVERTER_DIR": "<WORK_ROOT>\\SAUD_PS3_AutoConverter_work"
+}

@@ -3,7 +3,7 @@
 # RATCHET_PROGRESS.md — Ratchet & Clank: Quest for Booty (BCES00301) PC port
 
 Owner: Saud. Written by Claude (lead engineer session, 2026-12-07, Asia/Kuwait). Updated after every test run.
-All paths are relative to `C:\Users\souds\Documents\Codex\ps3recomp-v020-test\SAUD_Universal_Recomp\` unless they start with a drive.
+All paths are relative to `<WORK_DIR>\` (the `SAUD_Universal_Recomp` work folder, see "Configuration / Portability" in README.md) unless they start with a drive.
 EBOOT sha256 starts `4D35A01D5154D2CA` (checked 2026-12-07 on `BCES00301\BCES00301\elf\EBOOT.elf`).
 
 Rules followed: no file deleted; backups before editing existing files; original game files, install and main exe untouched;
@@ -519,7 +519,7 @@ New files of this work, all with README lines (`cl1\tools\README.md`, `cl1\rdc\R
 `cl1\tools\vtx_format_tester.py` + test, `cl1\rdc\rdc_run.py` + test, `cl1\rdc\meshmath.py` + test, `cl1\rdc\draw_wire.py` +
 test, `cl1\rdc\rdc_scan_worker.py`, `cl1\rdc\rdc_dump_worker.py` (qrenderdoc workers: no unit test, checked on the two real
 captures), `cl1\pad_scripts\move1.txt`; in the Geometry Radar folder
-(`C:\Users\souds\Documents\Codex\SAUD_PS3_AutoConverter_work\diagnostics_v1_0\SAUD_Diagnostics_1.0\`, outside the local git
+(`<WORK_ROOT>\SAUD_PS3_AutoConverter_work\diagnostics_v1_0\SAUD_Diagnostics_1.0\`, outside the local git
 repositories): `mesh_check.py`, `test_mesh_check.py` (14 tests pass), `radar.py` (one marked block), `README.md`,
 `CHANGES_SAUD.md` (backups `*.bak_20261207_2310_pre_meshcheck`).
 

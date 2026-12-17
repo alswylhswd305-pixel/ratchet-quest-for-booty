@@ -144,17 +144,17 @@ docs/RATCHET_PROGRESS.md  progress notes
 | `hub/fcg_waterboundary.py` | Water Boundary Mode: A -> B -> A test at two spots (inside/outside the ship), visible water vs. the game's water flag. |
 | `hub/fcg_partswitch.py` | Part Switch: switch off one part of the port at a time (kill switches) and compare pictures; hosts the water mode. |
 | `hub/test_partswitch.py`, `hub/test_waterboundary.py` | Tests of Part Switch and the water mode (invented data). |
-| `hub/partswitch_profiles/BCES00301.json` | Ratchet profile for Part Switch: harness, side exe cl1k, kill switches (absolute paths of the author's PC). |
+| `hub/partswitch_profiles/BCES00301.json` | Ratchet profile for Part Switch: harness, side exe cl1k, kill switches (paths use portable placeholders such as `${SAUD_WORK_DIR}`). |
 
 Each `test_*.py` / `test_*.ps1` file is the test of the tool with the same name. The tests use made-up data.
 
-## Expected folder layout on the author's PC (absolute paths)
+## Configuration / Portability
 
-The tools were written for one PC and contain absolute paths. They are **not** changed here.
-The layout they expect is:
+The tools contain no machine-specific paths. Every folder is found from an environment variable, or,
+when it is not set, from the folder layout relative to the scripts. The expected layout is:
 
 ```
-C:\Users\souds\Documents\Codex\ps3recomp-v020-test\
+<WORK_ROOT>\                                  any folder on your PC (was the author's local work root)
   ps3recomp\                                   ps3recomp sources/lifter (not included)
   runtime_layer\src\                           shared SAUD runtime (not included)
   SAUD_Universal_Recomp\
@@ -168,9 +168,30 @@ C:\Users\souds\Documents\Codex\ps3recomp-v020-test\
   sfauto\tools\saud_hub\                       SAUD Hub (the hub\ files here are copies of its Part Switch / water files)
 ```
 
-To use the tools on another PC, change the `R = r"C:\Users\..."` line in `cl1/run_cl.py`, the
-`set W=` / `set SB=` lines in `cl1/PLAY_CL1K.bat`, the Visual Studio / LLVM paths in `cl1/build_side.bat`
-and `cl1/tools/test_saud_rsx_vbase.bat`, and the paths in `hub/partswitch_profiles/BCES00301.json`.
+`<WORK_DIR>` = `<WORK_ROOT>\SAUD_Universal_Recomp`.
+
+| Variable | Used by | Meaning / default when not set |
+|---|---|---|
+| `SAUD_WORK_DIR` | `cl1/run_cl.py`, `cl1/PLAY_CL1K.bat`, `hub/` profiles | `<WORK_DIR>`, the folder that contains `BCES00301\`. Default: the nearest folder at or above the script (or profile) that holds `BCES00301\BCES00301` or `BCES00301\cl1`; if there is none, the repository root. |
+| `SAUD_SHOT_PS1` | `cl1/run_cl.py` | Screenshot script. Default: `<folder above SAUD_WORK_DIR>\sfauto\shot.ps1` (if it is missing, screenshots are skipped). |
+| `SAUD_GAME_DIR` | `cl1/PLAY_CL1K.bat` | Folder with `game\` and `build\`. Default: `%SAUD_WORK_DIR%\BCES00301\BCES00301`. |
+| `SAUD_PLAY_SANDBOX` | `cl1/PLAY_CL1K.bat` | Play sandbox folder. Default: `%SAUD_WORK_DIR%\BCES00301\ab_E_inf3\play_sandbox`. |
+| `SAUD_VCVARS` | `cl1/build_side.bat`, `cl1/tools/test_saud_rsx_vbase.bat` | Full path of `vcvars64.bat`. Default: the Visual Studio 2022 Build Tools / Community / Professional / Enterprise location under `%ProgramFiles(x86)%`, or an already opened Developer Command Prompt. |
+| `SAUD_LLVM_BIN` | same 2 build scripts | Folder that contains `clang-cl.exe`. Default: `clang-cl` already on `PATH`. |
+| `SAUD_PYTHON_DIR` | `cl1/build_side.bat` | Folder that contains `python.exe`. Default: `python` already on `PATH`. |
+| `RENDERDOC_QRENDERDOC` | `cl1/rdc/rdc_run.py` | Full path of `qrenderdoc.exe`. Default: `%ProgramFiles%\RenderDoc\qrenderdoc.exe`. |
+| `SAUD_PS3RECOMP_DIR` | `hub/partswitch_profiles/BCES00301.json` | ps3recomp sources. Default: `<folder above SAUD_WORK_DIR>\ps3recomp`. |
+| `SAUD_AUTOCONVERTER_DIR` | `hub/partswitch_profiles/BCES00301.json` | AutoConverter work folder (unused reference frames). Default: `<folder above SAUD_WORK_DIR>\SAUD_PS3_AutoConverter_work`. |
+
+Example (PowerShell), when the repository is cloned somewhere else than the work folder:
+
+```powershell
+$env:SAUD_WORK_DIR = "<WORK_DIR>"
+python cl1\run_cl.py cl1k_test 110 EXE_TAG=cl1k
+```
+
+The same names are listed in `config.example.json`. If a required file is missing, the scripts stop
+with a message that names the variable to set.
 
 ## Licence
 

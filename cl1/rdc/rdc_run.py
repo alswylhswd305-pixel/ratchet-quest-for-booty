@@ -24,7 +24,9 @@ import subprocess
 import sys
 import time
 
-QRD = r"C:\Program Files\RenderDoc\qrenderdoc.exe"
+# Portable (2026-12-17): RENDERDOC_QRENDERDOC = full path of qrenderdoc.exe; default = the standard install folder.
+QRD = os.environ.get("RENDERDOC_QRENDERDOC") or os.path.join(
+    os.environ.get("ProgramFiles", r"C:\Program Files"), "RenderDoc", "qrenderdoc.exe")
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
