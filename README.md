@@ -10,6 +10,32 @@
 
 > **No copyrighted game files or assets are included — you must provide your own legally owned copy of the game.**
 
+## Function coverage — pass10r after resolve-yellow (2026-12-18)
+
+Static function-map status of *Ratchet & Clank: Quest for Booty* (`BCES00301`), pass10r map after the
+`resolve-yellow` run (2026-12-18). Counts were re-counted directly from the resulting side map.
+
+| Status | Rows |
+|---|---:|
+| green (proven) | 26,953 |
+| yellow (open) | 11 |
+| red | 0 |
+| guarded | 0 |
+| interior_label | 0 |
+| **Code functions (green + yellow + red)** | **26,964** |
+| not_code (separate bucket, excluded from the total) | 5,012 |
+
+- Function coverage: **26,953 / 26,964 = 99.96%** green. Before resolve-yellow: 26,626 green and 338 yellow.
+- resolve-yellow changed 327 of the 338 yellow rows to green with the recorded proof rule
+  `RY-INT1` (interior label reached only from inside its parent). The original inputs were unchanged
+  (SHA-256 checked before and after), and 0 rows became green without a proof.
+- The 11 remaining yellow rows are still open.
+
+> **Function coverage % is NOT the % of the game that is playable.**
+
+The earlier Pass 1.5b figure below (24,299 / 25,082, 96.88%) comes from the stricter Proofline v122
+function list and is kept for history.
+
 ## Update 2026-12-17 — Pass 1.5b and the road to 60 FPS
 
 ### Verified status — Pass 1.5b (2026-12-17)
@@ -17,6 +43,7 @@
 - Native Windows Direct3D 12 build of *Ratchet & Clank: Quest for Booty* (`BCES00301`) made by static
   recompilation — **no emulator**.
 - Function verification: **24,299 / 25,082 functions verified (96.88%)**.
+  Function coverage % is NOT the % of the game that is playable.
 - Pass 1.5b = a hash-chain depth-slot lookup on top of all 5 Pass 1 RSX fixes (depth bias, 16-bit depth
   bias, 128-slot depth map pool, least-recently-used render-target replacement, blend fix for surfaces
   without an alpha channel).
